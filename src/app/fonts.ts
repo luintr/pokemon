@@ -1,17 +1,33 @@
-import { Poppins, Inter, Noto_Sans_JP } from 'next/font/google';
+import { Bricolage_Grotesque, DM_Sans, JetBrains_Mono } from 'next/font/google';
 
-export const poppins = Poppins({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
+// Tiêu đề: tên Pokémon, số lớn. Nét đậm, hơi "quirky", có trục độ rộng (wdth)
+export const fontDisplay = Bricolage_Grotesque({
+  subsets: ['latin', 'latin-ext'],
+  axes: ['wdth', 'opsz'],
   display: 'swap',
+  variable: '--font-display',
+  // Next 14.0 chưa có thông số font dự phòng cho Bricolage -> tắt để khỏi cảnh báo
+  adjustFontFallback: false,
 });
 
-export const inter = Inter({
-  subsets: ['latin'],
+// Chữ thường: bio, thông số
+export const fontBody = DM_Sans({
+  subsets: ['latin', 'latin-ext'],
   display: 'swap',
+  variable: '--font-body',
 });
 
-export const notoSansJP = Noto_Sans_JP({
+// Số ID, nhãn nhỏ: cảm giác "máy Pokédex"
+export const fontMono = JetBrains_Mono({
   subsets: ['latin'],
   display: 'swap',
+  variable: '--font-mono',
 });
+
+// Font tiếng Nhật (Dela Gothic One cho watermark, Noto Sans JP dự phòng) KHÔNG dùng next/font:
+// next/font sẽ tải về và đóng gói hàng trăm file chữ Nhật lúc build (build bị treo).
+// Thay vào đó load qua <link> Google Fonts trong layout.tsx: trình duyệt chỉ tải phần chữ cần hiện.
+export const JP_FONTS_URL =
+  'https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@700;900&display=swap';
+
+export const fontVariables = [fontDisplay.variable, fontBody.variable, fontMono.variable].join(' ');

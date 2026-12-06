@@ -1,0 +1,208 @@
+$size: 120px;
+$line: 5px;
+
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  background: var(--poke-bg, #6e2e2e);
+  color: #fff;
+  transition: opacity 0.45s ease 0.4s;
+
+  &.open {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+// ---------- Pokéball ----------
+.ball {
+  position: relative;
+  width: $size;
+  height: $size;
+  transform-origin: 50% 100%;
+  animation: wobble 1.5s ease-in-out infinite;
+
+  .open & {
+    animation: none;
+  }
+}
+
+.top,
+.bottom {
+  position: absolute;
+  left: 0;
+  width: $size;
+  height: $size * 0.5;
+  transition:
+    transform 0.5s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.4s ease 0.15s;
+}
+
+// nửa trên: đặc trắng
+.top {
+  top: 0;
+  border-radius: $size $size 0 0;
+  background: #fff;
+  transform-origin: 15% 100%;
+
+  .open & {
+    transform: translateY(-14px) rotate(-38deg);
+    opacity: 0;
+  }
+}
+
+// nửa dưới: viền trắng
+.bottom {
+  bottom: 0;
+  border-radius: 0 0 $size $size;
+  border: $line solid #fff;
+  border-top: none;
+
+  .open & {
+    transform: translateY(18px);
+    opacity: 0;
+  }
+}
+
+.band {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: $line * 2;
+  margin-top: -$line;
+  background: #fff;
+
+  .open & {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+}
+
+.button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  margin: -19px 0 0 -19px;
+  border-radius: 50%;
+  border: $line * 1.6 solid #fff;
+  background: var(--poke-bg, #6e2e2e);
+
+  // chấm giữa nhấp nháy như đèn khi đang bắt
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border-radius: 50%;
+    background: #fff;
+    animation: blink 1.5s ease-in-out infinite;
+  }
+
+  .open & {
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+}
+
+.label {
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.75;
+  animation: blink 1.5s ease-in-out infinite;
+
+  .open & {
+    opacity: 0;
+    animation: none;
+    transition: opacity 0.2s;
+  }
+}
+
+// Vệt sáng trắng bung ra khi bóng mở
+.flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  height: 40px;
+  // tâm trùng nút giữa Pokéball: bóng nằm cao hơn tâm màn hình ~21px vì có dòng chữ bên dưới
+  margin: -42px 0 0 -20px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+
+  .open & {
+    animation: flash 0.7s ease-out forwards;
+  }
+}
+
+// Lắc như lúc đang bắt: 3 nhịp rồi nghỉ
+@keyframes wobble {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  10% {
+    transform: rotate(-16deg);
+  }
+
+  20% {
+    transform: rotate(13deg);
+  }
+
+  30% {
+    transform: rotate(-7deg);
+  }
+
+  38% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes flash {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.5);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(40);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ball,
+  .button::after,
+  .label {
+    animation: none;
+  }
+
+  .open .flash {
+    animation: none;
+  }
+}

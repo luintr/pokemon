@@ -1,0 +1,30 @@
+.bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 90;
+  height: 2px;
+  width: 0;
+  background: #fff;
+  box-shadow: 0 0 10px #fff, 0 0 4px #fff;
+  animation: grow 8s cubic-bezier(0.1, 0.7, 0.2, 1) forwards;
+}
+
+.done {
+  width: 100%;
+  opacity: 0;
+  animation: none;
+  transition:
+    width 0.2s ease-out,
+    opacity 0.3s ease 0.2s;
+}
+
+@keyframes grow {
+  from {
+    width: 0;
+  }
+
+  to {
+    width: 90%;
+  }
+}

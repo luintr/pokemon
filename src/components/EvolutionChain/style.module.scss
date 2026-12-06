@@ -1,0 +1,130 @@
+.chain {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+// Nhiều nhánh (Eevee): xếp lưới
+.stageWide {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+}
+
+.arrow {
+  display: grid;
+  place-items: center;
+  opacity: 0.6;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: 72px;
+  padding: 6px 4px 6px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
+
+  img {
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+  }
+
+  span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono), monospace;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+    text-transform: capitalize;
+    opacity: 0.85;
+  }
+
+  @include hover {
+    background: rgba(255, 255, 255, 0.18);
+    transform: translateY(-2px);
+  }
+
+  .stageWide & {
+    width: 56px;
+
+    img {
+      width: 40px;
+      height: 40px;
+    }
+  }
+}
+
+.active {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: #fff;
+  box-shadow: 0 0 0 1px #fff, 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.none {
+  margin: 0;
+  font-size: 14px;
+  opacity: 0.7;
+}
+
+// ---------- Đang tải ----------
+.loading {
+  .card {
+    cursor: default;
+    transform: none;
+
+    img {
+      filter: brightness(0) opacity(0.35);
+    }
+
+    span {
+      color: transparent;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.2);
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+  }
+
+  // câu "does not evolve"
+  > span {
+    color: transparent;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.2);
+    animation: pulse 1.3s ease-in-out infinite;
+  }
+}
+
+.card img {
+  transition: filter 0.6s ease;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading .card span,
+  .loading > span {
+    animation: none;
+  }
+}

@@ -18,10 +18,11 @@ html {
   }
 }
 body {
-  background-color: var(--w-100);
+  background-color: var(--poke-bg, var(--w-100));
+  transition: background-color 0.6s var(--primary-ease);
   width: 100%;
   position: relative;
-  font-family: var(--font-FR);
+  font-family: var(--font-body), system-ui, sans-serif;
 }
 main {
   overflow: clip;

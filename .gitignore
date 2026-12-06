@@ -33,6 +33,12 @@ yarn.lock
 # vercel
 .vercel
 
+# python / backend
+backend/venv/
+backend/.venv/
+__pycache__/
+*.py[cod]
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

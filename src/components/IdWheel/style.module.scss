@@ -1,0 +1,148 @@
+$item: 46px; // khớp với ITEM_SIZE trong index.tsx
+
+.wheel {
+  position: relative;
+  height: 100%;
+  width: 100%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+
+  &.scrubbing {
+    cursor: grabbing;
+  }
+
+  &:focus-visible .marker {
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+  }
+}
+
+.track {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.vertical .track {
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 22%, #000 78%, transparent 100%);
+}
+
+.horizontal .track {
+  mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+
+.item {
+  position: absolute;
+  height: $item;
+  line-height: $item;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #fff;
+  font-family: var(--font-mono), monospace;
+  font-size: 14px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: inherit;
+  will-change: transform, opacity;
+
+  .vertical & {
+    top: 50%;
+    right: 18px;
+    margin-top: -$item * 0.5;
+    transform-origin: right center;
+  }
+
+  .horizontal & {
+    top: 50%;
+    left: 50%;
+    width: 64px;
+    margin: (-$item * 0.5) 0 0 -32px;
+    text-align: center;
+    transform-origin: center center;
+  }
+}
+
+.itemCenter {
+  font-weight: 800;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.25);
+}
+
+.hash {
+  font-size: 0.6em;
+  margin-right: 1px;
+  vertical-align: 0.35em;
+}
+
+// Vạch chỉ vị trí đang chọn
+.marker {
+  position: absolute;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 2px;
+  pointer-events: none;
+  transition: background 0.2s;
+
+  .vertical & {
+    right: 0;
+    top: 50%;
+    width: 8px;
+    height: 2px;
+    margin-top: -1px;
+  }
+
+  .horizontal & {
+    bottom: 0;
+    left: 50%;
+    width: 2px;
+    height: 8px;
+    margin-left: -1px;
+  }
+}
+
+// Bong bóng xem trước sprite, chỉ hiện khi đang kéo/cuộn
+.preview {
+  position: absolute;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s, transform 0.25s var(--primary-ease);
+
+  img {
+    width: 96px;
+    height: 96px;
+    image-rendering: pixelated; // sprite pixel kiểu máy game cũ
+  }
+
+  .vertical & {
+    top: 50%;
+    right: calc(100% + 8px);
+    margin-top: -42px;
+  }
+
+  .horizontal & {
+    left: 50%;
+    bottom: calc(100% + 8px);
+    margin-left: -42px;
+  }
+
+  .scrubbing & {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

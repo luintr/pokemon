@@ -42,7 +42,8 @@ export const getEvolutionData = async (evolutionChain: any): Promise<PokemonEvol
   const processedIds = new Set<number>();
 
   // Helper function to recursively process evolution chain
-  const processChain = async (chain: any) => {
+  // stage: 0 = gốc, 1 = tiến hoá lần 1... dùng để vẽ nhánh (vd: Eevee có 8 nhánh)
+  const processChain = async (chain: any, stage = 0) => {
     if (!chain) return;
 
     const pokemonId = detectIdFromUrl(chain.species.url);
@@ -54,6 +55,7 @@ export const getEvolutionData = async (evolutionChain: any): Promise<PokemonEvol
         id: pokemonId,
         name: chain.species.name,
         image: image,
+        stage,
       });
       processedIds.add(pokemonId);
     }
@@ -61,7 +63,7 @@ export const getEvolutionData = async (evolutionChain: any): Promise<PokemonEvol
     // Process all evolution paths (not just the first one)
     if (chain.evolves_to && chain.evolves_to.length > 0) {
       for (const evolution of chain.evolves_to) {
-        await processChain(evolution);
+        await processChain(evolution, stage + 1);
       }
     }
   };
@@ -83,3 +85,7 @@ export const formatWeight = (weight: number): string => {
   const pounds = kilograms * 2.20462;
   return `${kilograms.toFixed(1)} kg (${pounds.toFixed(1)} lbs)`;
 }
+
+// Suy ra URL ảnh từ ID, không cần gọi API: dùng để hiện bóng đen ngay khi đang tải
+export const officialArtworkUrl = (id: number, shiny = false): string =>
+  `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${shiny ? 'shiny/' : ''}${id}.png`;

@@ -1,5 +1,4 @@
 "use client";
-import { detectIdFromUrl, GENERATION_REGION_MAP, getEvolutionData } from "@Utils/utils";
 import _ from "lodash";
 import {
     createContext,
@@ -12,12 +11,11 @@ import {
     useRef,
     useState,
 } from "react";
-import { api, endpoints } from "./base";
+import { fetchPokemonDetail, fetchTotal } from "./client";
 
 type StoreType = {
     total: number;
     selectedId: number;
-    generations: GenerationType[];
     pokeData: PokemonDetailType | null;
     /** ID vừa tải lỗi (null = không lỗi) */
     loadError: number | null;
@@ -38,7 +36,6 @@ const initialState: StoreType = {
     // Để đúng ngay từ đầu để link ?id=1000 không bị chặn trước khi API trả về.
     total: 1025,
     selectedId: 1,
-    generations: [],
     pokeData: null,
     loadError: null,
 };
@@ -62,68 +59,6 @@ const preloadImage = (src?: string) => {
     img.src = src;
 };
 
-const buildPokemon = async (id: number): Promise<PokemonDetailType> => {
-    // pokemon và species không phụ thuộc nhau, gọi song song
-    const [pokeResponse, speciesResponse] = await Promise.all([
-        api.get(`${endpoints.pokemon.detail(id)}`),
-        api.get(`${endpoints.pokemonSpecies.detail(id)}`),
-    ]);
-    const evolutionChainResponse = await api.get(
-        `${endpoints.evolutionChain.detail(detectIdFromUrl(speciesResponse.data.evolution_chain.url))}`
-    );
-    const evolutionData = await getEvolutionData(evolutionChainResponse.data.chain);
-
-    const poke = pokeResponse.data;
-    const species = speciesResponse.data;
-    const genderRate: number = species.gender_rate; // -1 = không có giới tính
-    const englishEntries = species.flavor_text_entries.filter(
-        (entry: any) => entry.language.name === "en"
-    );
-    const latestEntry = englishEntries[englishEntries.length - 1];
-    const artwork = poke.sprites.other["official-artwork"];
-
-    return {
-        id,
-        name: poke.name,
-        is_legendary: species.is_legendary,
-        is_mythical: species.is_mythical,
-        japan_name: species.names.find((name: any) => name.language.name === "ja")?.name || "",
-        genus: species.genera.find((genus: any) => genus.language.name === "en")?.genus || "",
-        bio: latestEntry
-            ? latestEntry.flavor_text.replace(/[\f\n\r­]+/g, " ").replace(/\s+/g, " ").trim()
-            : "",
-        image: artwork.front_default,
-        imageShiny: artwork.front_shiny || artwork.front_default,
-        cry: poke.cries?.latest || poke.cries?.legacy || "",
-        region: GENERATION_REGION_MAP[species.generation["name"]],
-        types: poke.types.map((type: any) => type.type.name),
-        about: {
-            species: species.name,
-            height: poke.height,
-            weight: poke.weight,
-            abilities: poke.abilities.map((ability: any) => ability.ability.name),
-            breeding: {
-                gender: {
-                    genderless: genderRate === -1,
-                    male: genderRate === -1 ? 0 : 100 - genderRate * 12.5,
-                    female: genderRate === -1 ? 0 : genderRate * 12.5,
-                },
-                eggGroups: species.egg_groups.map((eggGroup: any) => eggGroup.name),
-            },
-        },
-        stats: {
-            hp: poke.stats[0].base_stat,
-            attack: poke.stats[1].base_stat,
-            defense: poke.stats[2].base_stat,
-            specialAttack: poke.stats[3].base_stat,
-            specialDefense: poke.stats[4].base_stat,
-            speed: poke.stats[5].base_stat,
-            total: poke.stats.reduce((acc: number, curr: any) => acc + curr.base_stat, 0),
-        },
-        evolution: evolutionData,
-    };
-};
-
 export const PokeProvider = ({ children }: { children: React.ReactNode }): JSX.Element => {
     const [state, setState] = useState<StoreType>(initialState);
 
@@ -138,7 +73,7 @@ export const PokeProvider = ({ children }: { children: React.ReactNode }): JSX.E
     const fetchPokemon = useCallback((id: number): Promise<PokemonDetailType> => {
         const cached = cacheRef.current.get(id);
         if (cached) return cached;
-        const promise = buildPokemon(id);
+        const promise = fetchPokemonDetail(id);
         cacheRef.current.set(id, promise);
         promise.catch(() => cacheRef.current.delete(id)); // lỗi thì cho phép thử lại
         return promise;
@@ -155,26 +90,11 @@ export const PokeProvider = ({ children }: { children: React.ReactNode }): JSX.E
 
     const getTotalCount = useCallback(async () => {
         try {
-            const response = await api.get(`${endpoints.pokemonSpecies.list}`);
-            const totalCount = response.data.count;
+            const totalCount = await fetchTotal();
             totalRef.current = totalCount;
             setState((prevState) => ({ ...prevState, total: totalCount }));
         } catch (error) {
             console.error("Error fetching Pokemon count:", error);
-        }
-    }, []);
-
-    const getGenerationList = useCallback(async () => {
-        try {
-            const response = await api.get(`${endpoints.generation.list}`);
-            setState((prevState) => ({
-                ...prevState,
-                generations: response.data.results.map((generation: any) => {
-                    return { name: generation.name, id: detectIdFromUrl(generation.url) };
-                }),
-            }));
-        } catch (error) {
-            console.error("Error fetching generation list:", error);
         }
     }, []);
 
@@ -269,8 +189,7 @@ export const PokeProvider = ({ children }: { children: React.ReactNode }): JSX.E
     // Fetch total count when component mounts
     useEffect(() => {
         getTotalCount();
-        getGenerationList();
-    }, [getTotalCount, getGenerationList]);
+    }, [getTotalCount]);
 
     useEffect(() => {
         // Lần render đầu: nếu URL có id khác thì bỏ qua, đợi selectedId cập nhật rồi mới fetch

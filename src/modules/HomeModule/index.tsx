@@ -1,6 +1,6 @@
 'use client';
 
-import { api, endpoints } from '@Api/base';
+import { searchPokemonId } from '@Api/client';
 import { usePokeContext } from '@Api/store';
 import EvolutionChain from '@Components/EvolutionChain';
 import IdWheel from '@Components/IdWheel';
@@ -157,15 +157,10 @@ const HomeModule = (): JSX.Element => {
         goTo(asNumber);
         return true;
       }
-      try {
-        // "mr mime" -> "mr-mime"
-        const slug = value.replace(/[.'’]/g, '').replace(/\s+/g, '-');
-        const res = await api.get(`${endpoints.pokemonSpecies.list}/${encodeURIComponent(slug)}`);
-        goTo(res.data.id);
-        return true;
-      } catch {
-        return false;
-      }
+      const id = await searchPokemonId(value);
+      if (id === null) return false;
+      goTo(id);
+      return true;
     },
     [goTo, total]
   );

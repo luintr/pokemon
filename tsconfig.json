@@ -36,6 +36,7 @@
       "@Images/*": ["./public/images/*"],
       "@Public/*": ["./public/*"],
       "@Utils/*": ["./src/utils/*"],
+      "@Lib/*": ["./src/lib/*"],
       "@Icons/*": ["./src/icons/*"],
       "@Types/*": ["./src/types/*"],
       "@Store/*": ["./src/store/*"],
